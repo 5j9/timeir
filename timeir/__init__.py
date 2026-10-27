@@ -34,11 +34,14 @@ def get_year_data(sh_year: int, expire_days=30 * 3) -> dict:
             return j
 
     try:
-        j = get(
+        response = get(
             f'https://api.time.ir/v1/event/fa/events/yearlycalendar?year={sh_year}',
             # this is currently hardcoded on time.ir, but may change in the future
             headers={'x-api-key': 'ZAVdqwuySASubByCed5KYuYMzb9uB2f7'},
-        ).json()
+            timeout=10,
+        )
+        response.raise_for_status()
+        j = response.json()
     except Exception as e:
         if j is not None:
             from logging import warning
