@@ -44,10 +44,10 @@ def get_year_data(sh_year: int, expire_days=30 * 3) -> dict:
         j = response.json()
     except Exception as e:
         if j is not None:
-            from logging import warning
+            from logging import getLogger
 
-            warning(
-                f'Returning old cache; could not retrieve time.ir data: {e!r}'
+            getLogger(__name__).warning(
+                'Returning old cache; could not retrieve time.ir data: %r', e
             )
             return j
         raise
