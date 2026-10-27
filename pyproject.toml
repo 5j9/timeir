@@ -10,7 +10,7 @@ readme = 'README.md'
 requires-python = '>=3.12'
 dependencies = ['httpx']
 license = {text = 'GPL-3.0'}
-version = "0.0.4.dev0"
+version = "0.0.4"
 
 [project.urls]
 Homepage = 'https://github.com/5j9/timeir'
