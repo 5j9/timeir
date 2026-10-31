@@ -50,8 +50,8 @@ combine-as-imports = true
 
 [tool.pytest]
 addopts = ["--quiet", "--tb=short", "--report-chars=N"]
-truncation_limit_lines = '0'
-truncation_limit_chars = '0'
+truncation_limit_lines = 0
+truncation_limit_chars = 0
 [tool.uv.build-backend]
 module-root = ""
 module-name = "timeir"
@@ -63,5 +63,5 @@ min-severity = "info"
 incompatible-comparison = "warn"
 [dependency-groups]
 dev = [
-    "pytest>=8.3.5",
+    "pytest>=9.2.0",
 ]
