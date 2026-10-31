@@ -5,12 +5,12 @@ from datetime import (
     timedelta as _timedelta,
 )
 from functools import cache as _cache
-from json import JSONDecoder, dumps, loads
-from pathlib import Path
-lazy import re
-lazy from urllib.parse import urljoin
+from json import JSONDecoder as _JSONDecoder, dumps as _dumps, loads as _loads
+from pathlib import Path as _Path
+lazy import re as _re
+lazy from urllib.parse import urljoin as _urljoin
 
-lazy from httpx import Client
+lazy from httpx import Client as _Client
 
 
 def _extract_year_data(body: str, sh_year: int) -> dict:
@@ -19,7 +19,7 @@ def _extract_year_data(body: str, sh_year: int) -> dict:
     if pos == -1:
         raise ValueError('Yearly calendar result not found in Flight response')
 
-    result, _ = JSONDecoder().raw_decode(body, pos)
+    result, _ = _JSONDecoder().raw_decode(body, pos)
 
     data = result.get('data')
     if (
@@ -40,18 +40,18 @@ def _extract_year_data(body: str, sh_year: int) -> dict:
     return result
 
 
-def get_action_id(client: Client, html: str) -> str:
+def _get_action_id(client: _Client, html: str) -> str:
     """Find the Next.js Server Action ID for the yearly calendar."""
     base_url = 'https://www.time.ir/'
     action_name = 'fetchEventYearlyCalendarAction'
 
-    chunk_pattern = re.compile(
+    chunk_pattern = _re.compile(
         r'<script\b[^>]*\bsrc=["\']([^"\']+\.js(?:\?[^"\']*)?)["\']',
-        re.IGNORECASE,
+        _re.IGNORECASE,
     )
 
     for chunk_url in dict.fromkeys(chunk_pattern.findall(html)):
-        response = client.get(urljoin(base_url, chunk_url))
+        response = client.get(_urljoin(base_url, chunk_url))
         response.raise_for_status()
         js = response.text
 
@@ -85,10 +85,10 @@ def get_year_data(sh_year: int, expire_days: int = 30 * 3) -> dict:
     is not older than expire_days (defaults to 90 days).
     """
 
-    path = Path(__file__).parent / f'~{sh_year}.json'
+    path = _Path(__file__).parent / f'~{sh_year}.json'
 
     try:
-        j = loads(path.read_text())
+        j = _loads(path.read_text())
     except FileNotFoundError:
         j = None
     else:
@@ -101,7 +101,7 @@ def get_year_data(sh_year: int, expire_days: int = 30 * 3) -> dict:
     try:
         page_url = 'https://www.time.ir/event-year'
 
-        with Client(
+        with _Client(
             timeout=20,
             follow_redirects=True,
             headers={'User-Agent': 'Mozilla/5.0'},
@@ -109,9 +109,9 @@ def get_year_data(sh_year: int, expire_days: int = 30 * 3) -> dict:
             page = client.get(page_url)
             page.raise_for_status()
 
-            action_id = get_action_id(client, page.text)
+            action_id = _get_action_id(client, page.text)
 
-            deployment_match = re.search(
+            deployment_match = _re.search(
                 r'data-dpl-id="([^"]+)"',
                 page.text,
             )
@@ -145,7 +145,7 @@ def get_year_data(sh_year: int, expire_days: int = 30 * 3) -> dict:
         raise
 
     path.write_text(
-        dumps(
+        _dumps(
             j,
             ensure_ascii=False,
             check_circular=False,
