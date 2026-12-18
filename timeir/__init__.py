@@ -94,7 +94,7 @@ def get_year_data(sh_year: int, expire_days: int = 30 * 3) -> dict:
     else:
         if (
             _datetime.now(tz=_UTC)
-            - _datetime.fromisoformat(j['creation_date'])
+            - _datetime.fromisoformat(j['creation_date']).astimezone(_UTC)
         ) < _timedelta(days=expire_days):
             return j
 
@@ -167,5 +167,7 @@ def get_holidays(sh_year: int) -> list[dict[int, str] | None]:
     return holidays
 
 
-def holiday_occasion(sh_year, sh_month, sh_day) -> str | None:
-    return get_holidays(sh_year)[sh_month].get(sh_day)
+def holiday_occasion(sh_year: int, sh_month: int, sh_day: int) -> str | None:
+    month_holidays = get_holidays(sh_year)[sh_month]
+    assert month_holidays is not None
+    return month_holidays.get(sh_day)

@@ -1,7 +1,7 @@
-from pytest import mark
+from pytest import Config, Item, Parser, mark
 
 
-def pytest_addoption(parser):
+def pytest_addoption(parser: Parser) -> None:
     parser.addoption(
         '--online',
         action='store_true',
@@ -9,7 +9,7 @@ def pytest_addoption(parser):
     )
 
 
-def pytest_collection_modifyitems(config, items):
+def pytest_collection_modifyitems(config: Config, items: list[Item]) -> None:
     if config.getoption('--online'):
         return
 
