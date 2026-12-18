@@ -1,4 +1,4 @@
-__version__ = '0.1.2.dev1'
+__version__ = '0.1.2'
 from datetime import (
     UTC as _UTC,
     datetime as _datetime,
