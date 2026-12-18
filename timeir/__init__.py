@@ -111,20 +111,12 @@ def get_year_data(sh_year: int, expire_days: int = 30 * 3) -> dict:
 
             action_id = _get_action_id(client, page.text)
 
-            deployment_match = _re.search(
-                r'data-dpl-id="([^"]+)"',
-                page.text,
-            )
-            if deployment_match is None:
-                raise RuntimeError('Could not find deployment ID in page HTML')
-
             response = client.post(
                 page_url,
                 headers={
                     'accept': 'text/x-component',
                     'content-type': 'text/plain;charset=UTF-8',
                     'next-action': action_id,
-                    'x-deployment-id': deployment_match.group(1),
                     'origin': 'https://www.time.ir',
                     'referer': page_url,
                 },
